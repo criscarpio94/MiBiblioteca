@@ -1,3 +1,7 @@
 <resources>
-    <string name="app_name">MiBiblioteca</string>
+    <string name="app_name">Mi Biblioteca</string>
+    <string name="bienvenida_titulo">Mi Biblioteca</string>
+    <string name="bienvenida_subtitulo">Tu catálogo personal de libros. Busca, guarda y reseña tus lecturas favoritas.</string>
+    <string name="bienvenida_boton_comenzar">Comenzar</string>
+    <string name="bienvenida_mensaje_proximo_paso">Navegación disponible en el Paso 2</string>
 </resources>
