@@ -7,22 +7,22 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 
-//Interface para que retrofit se conecte con google books
-//Documentación: https://developers.google.com/books/docs/v1/using
-//Base URL: https://www.googleapis.com/books/v1/
+//Interfaz con consultas o querys para google books
 interface ApiGoogleBooks {
 
-    //Para buscar libros por titulo, autor o palabra clave
     @GET("volumes")
     suspend fun buscarLibros(
         @Query("q") consulta: String,
         @Query("maxResults") maxResultados: Int = 20,
-        @Query("startIndex") indiceInicio: Int = 0
+        @Query("startIndex") indiceInicio: Int = 0,
+        @Query("langRestrict") idioma: String? = null,
+        @Query("orderBy") orden: String? = null,
+        @Query("key") claveApi: String? = null
     ): RespuestaLibrosDto
 
-    //Se obtiene el detalle de un libro por medio de ID
     @GET("volumes/{idLibro}")
     suspend fun obtenerLibroPorId(
-        @Path("idLibro") idLibro: String
+        @Path("idLibro") idLibro: String,
+        @Query("key") claveApi: String? = null
     ): LibroDto
 }
