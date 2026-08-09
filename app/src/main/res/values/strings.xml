@@ -15,6 +15,9 @@
     <string name="hint_busqueda">Título, autor o palabra clave…</string>
     <string name="desc_buscar">Buscar libros</string>
     <string name="mensaje_busqueda_inicial">Escribe un término y pulsa la lupa para buscar en Google Books.</string>
+    <string name="subtitulo_libros_sugeridos">Explora estos libros</string>
+    <string name="subtitulo_resultados">Resultados para \"%1$s\"</string>
+    <string name="boton_reintentar">Reintentar</string>
 
     <!-- Pantalla Detalle -->
     <string name="titulo_detalle">Detalle del libro</string>

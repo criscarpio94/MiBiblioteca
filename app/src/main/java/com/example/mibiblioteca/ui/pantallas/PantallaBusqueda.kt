@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
@@ -16,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,6 +67,8 @@ fun PantallaBusqueda(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.hint_busqueda)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { buscadorViewModel.buscarLibros() }),
                 trailingIcon = {
                     IconButton(onClick = buscadorViewModel::buscarLibros) {
                         Icon(
@@ -91,20 +97,45 @@ fun PantallaBusqueda(
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                     }
                     is EstadoBusqueda.Error -> {
-                        Text(
-                            text = estado.mensaje,
+                        Column(
                             modifier = Modifier
                                 .align(Alignment.Center)
                                 .padding(16.dp),
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.error
-                        )
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = estado.mensaje,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            OutlinedButton(
+                                onClick = buscadorViewModel::cargarLibrosSugeridos,
+                                modifier = Modifier.padding(top = 16.dp)
+                            ) {
+                                Text(stringResource(R.string.boton_reintentar))
+                            }
+                        }
                     }
                     is EstadoBusqueda.Exito -> {
                         LazyColumn(
                             contentPadding = PaddingValues(bottom = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            item {
+                                Text(
+                                    text = if (estado.esResultadoDeBusqueda) {
+                                        stringResource(
+                                            R.string.subtitulo_resultados,
+                                            estado.consultaMostrada ?: ""
+                                        )
+                                    } else {
+                                        stringResource(R.string.subtitulo_libros_sugeridos)
+                                    },
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(bottom = 4.dp)
+                                )
+                            }
                             items(estado.libros, key = { it.id }) { libro ->
                                 TarjetaLibro(
                                     libro = libro,

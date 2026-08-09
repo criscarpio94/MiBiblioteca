@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,6 +20,15 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // API Key opcional: añade GOOGLE_BOOKS_API_KEY=tu_clave en local.properties
+        val propiedadesLocales = Properties()
+        val archivoLocal = rootProject.file("local.properties")
+        if (archivoLocal.exists()) {
+            archivoLocal.inputStream().use { propiedadesLocales.load(it) }
+        }
+        val claveApi = propiedadesLocales.getProperty("GOOGLE_BOOKS_API_KEY", "")
+        buildConfigField("String", "GOOGLE_BOOKS_API_KEY", "\"$claveApi\"")
     }
 
     buildTypes {
@@ -35,6 +46,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -72,6 +84,7 @@ dependencies {
     //Retrofit y Gson para consumo de api de Google Books API
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
 
     //Coil para salia a internet
     implementation(libs.coil.compose)

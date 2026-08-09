@@ -2,8 +2,8 @@ package com.example.mibiblioteca.ui.vistamodelo
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.mibiblioteca.dominio.modelo.ResultadoRed
 import com.example.mibiblioteca.dominio.modelo.Libro
+import com.example.mibiblioteca.dominio.modelo.ResultadoRed
 import com.example.mibiblioteca.dominio.repositorio.LibroRepositorio
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 
-//VewModel para mostrar estado de la busqueda y la consulta
+//ViewModel orquestaodr de la pantalla de busqueda
 class BuscadorViewModel(
     private val libroRepositorio: LibroRepositorio
 ) : ViewModel() {
@@ -19,28 +19,31 @@ class BuscadorViewModel(
     private val _consulta = MutableStateFlow("")
     val consulta: StateFlow<String> = _consulta.asStateFlow()
 
-    private val _estadoBusqueda = MutableStateFlow<EstadoBusqueda>(EstadoBusqueda.Inicial)
+    private val _estadoBusqueda = MutableStateFlow<EstadoBusqueda>(EstadoBusqueda.Cargando)
     val estadoBusqueda: StateFlow<EstadoBusqueda> = _estadoBusqueda.asStateFlow()
+
+    init {
+        cargarLibrosSugeridos()
+    }
 
     fun actualizarConsulta(texto: String) {
         _consulta.value = texto
     }
 
 
-    //Busqueda de libro en google bolks dentro de viewmodels
-    fun buscarLibros() {
-        val textoConsulta = _consulta.value.trim()
-        if (textoConsulta.isEmpty()) return
-
+    //Catalogo inicial de libros al abrir la pantalla de busqueda
+    fun cargarLibrosSugeridos() {
         viewModelScope.launch {
             _estadoBusqueda.value = EstadoBusqueda.Cargando
-
-            when (val resultado = libroRepositorio.buscarLibrosEnRed(textoConsulta)) {
+            when (val resultado = libroRepositorio.obtenerLibrosSugeridos()) {
                 is ResultadoRed.Exito -> {
                     _estadoBusqueda.value = if (resultado.datos.isEmpty()) {
-                        EstadoBusqueda.Error("No se encontraron libros para \"$textoConsulta\".")
+                        EstadoBusqueda.Inicial
                     } else {
-                        EstadoBusqueda.Exito(resultado.datos)
+                        EstadoBusqueda.Exito(
+                            libros = resultado.datos,
+                            esResultadoDeBusqueda = false
+                        )
                     }
                 }
                 is ResultadoRed.Error -> {
@@ -53,8 +56,38 @@ class BuscadorViewModel(
         }
     }
 
+    fun buscarLibros() {
+        val textoConsulta = _consulta.value.trim()
+        if (textoConsulta.isEmpty()) {
+            cargarLibrosSugeridos()
+            return
+        }
 
-    //Funcion alterna para libro favorito
+        viewModelScope.launch {
+            _estadoBusqueda.value = EstadoBusqueda.Cargando
+
+            when (val resultado = libroRepositorio.buscarLibrosEnRed(textoConsulta)) {
+                is ResultadoRed.Exito -> {
+                    _estadoBusqueda.value = if (resultado.datos.isEmpty()) {
+                        EstadoBusqueda.Error("No se encontraron libros para \"$textoConsulta\".")
+                    } else {
+                        EstadoBusqueda.Exito(
+                            libros = resultado.datos,
+                            esResultadoDeBusqueda = true,
+                            consultaMostrada = textoConsulta
+                        )
+                    }
+                }
+                is ResultadoRed.Error -> {
+                    _estadoBusqueda.value = EstadoBusqueda.Error(resultado.mensaje)
+                }
+                is ResultadoRed.Carga -> {
+                    _estadoBusqueda.value = EstadoBusqueda.Cargando
+                }
+            }
+        }
+    }
+
     fun alternarFavorito(libro: Libro) {
         viewModelScope.launch {
             if (libro.esFavorito) {
@@ -66,13 +99,11 @@ class BuscadorViewModel(
         }
     }
 
-    
-    //Actualizador de icono de favorito
     private fun actualizarFavoritoEnLista(idLibro: String, esFavorito: Boolean) {
         val estadoActual = _estadoBusqueda.value
         if (estadoActual is EstadoBusqueda.Exito) {
-            _estadoBusqueda.value = EstadoBusqueda.Exito(
-                estadoActual.libros.map { libro ->
+            _estadoBusqueda.value = estadoActual.copy(
+                libros = estadoActual.libros.map { libro ->
                     if (libro.id == idLibro) libro.copy(esFavorito = esFavorito) else libro
                 }
             )
@@ -81,6 +112,6 @@ class BuscadorViewModel(
 
     fun reiniciarBusqueda() {
         _consulta.value = ""
-        _estadoBusqueda.value = EstadoBusqueda.Inicial
+        cargarLibrosSugeridos()
     }
 }
