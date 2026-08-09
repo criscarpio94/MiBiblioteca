@@ -12,6 +12,10 @@ interface LibroRepositorio {
     suspend fun buscarLibrosEnRed(consulta: String): ResultadoRed<List<Libro>>
 
 
+    //Mostrar Catalogo precargado de libros al abrir pantalla de busqueda
+    suspend fun obtenerLibrosSugeridos(): ResultadoRed<List<Libro>>
+
+
     //Obtener detalle de un libro desde la red por medio de su ID
     suspend fun obtenerLibroDeRed(idLibro: String): ResultadoRed<Libro>
 

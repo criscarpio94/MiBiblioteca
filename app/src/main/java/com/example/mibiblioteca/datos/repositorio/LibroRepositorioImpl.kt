@@ -2,6 +2,8 @@ package com.example.mibiblioteca.datos.repositorio
 
 import com.example.mibiblioteca.datos.local.dao.LibroDao
 import com.example.mibiblioteca.datos.remoto.ApiGoogleBooks
+import com.example.mibiblioteca.datos.remoto.ConfiguracionApi
+import com.example.mibiblioteca.datos.remoto.dto.RespuestaLibrosDto
 import com.example.mibiblioteca.datos.remoto.ejecutarPeticionRed
 import com.example.mibiblioteca.dominio.modelo.Libro
 import com.example.mibiblioteca.dominio.modelo.ResultadoRed
@@ -17,23 +19,78 @@ class LibroRepositorioImpl(
 ) : LibroRepositorio {
 
     override suspend fun buscarLibrosEnRed(consulta: String): ResultadoRed<List<Libro>> {
+        val consultas = UtilidadConsultaBusqueda.generarConsultas(consulta)
+        if (consultas.isEmpty()) {
+            return ResultadoRed.Exito(emptyList())
+        }
+
+        var ultimoError: ResultadoRed.Error? = null
+
+        for (textoConsulta in consultas) {
+            when (val resultado = ejecutarPeticionApi(textoConsulta, ConfiguracionApi.MAX_RESULTADOS_BUSQUEDA)) {
+                is ResultadoRed.Exito -> {
+                    if (resultado.datos.isNotEmpty()) {
+                        return ResultadoRed.Exito(resultado.datos)
+                    }
+                }
+                is ResultadoRed.Error -> {
+                    ultimoError = resultado
+                    // Si es 429 u otro error de red, no seguir intentando variantes
+                    if (resultado.causa is retrofit2.HttpException) {
+                        return resultado
+                    }
+                }
+                is ResultadoRed.Carga -> Unit
+            }
+        }
+
+        return ultimoError ?: ResultadoRed.Exito(emptyList())
+    }
+
+    override suspend fun obtenerLibrosSugeridos(): ResultadoRed<List<Libro>> {
+        return ejecutarPeticionApi(
+            consulta = ConfiguracionApi.CONSULTA_LIBROS_SUGERIDOS,
+            maxResultados = ConfiguracionApi.MAX_RESULTADOS_SUGERIDOS,
+            orden = "relevance"
+        )
+    }
+
+
+    //LLamada a la clave API de google books, en español y con mapeo de datos
+    private suspend fun ejecutarPeticionApi(
+        consulta: String,
+        maxResultados: Int,
+        orden: String? = null
+    ): ResultadoRed<List<Libro>> {
         return when (val resultado = ejecutarPeticionRed {
-            apiGoogleBooks.buscarLibros(consulta)
+            apiGoogleBooks.buscarLibros(
+                consulta = consulta,
+                maxResultados = maxResultados,
+                idioma = ConfiguracionApi.IDIOMA_POR_DEFECTO,
+                orden = orden,
+                claveApi = ConfiguracionApi.claveGoogleBooks
+            )
         }) {
             is ResultadoRed.Exito -> {
-                val libros = resultado.datos.libros
-                    .orEmpty()
-                    .mapNotNull { dto -> dto.aDominio(esFavorito = esFavoritoLocal(dto.id)) }
-                ResultadoRed.Exito(libros)
+                ResultadoRed.Exito(mapearRespuesta(resultado.datos))
             }
             is ResultadoRed.Error -> resultado
             is ResultadoRed.Carga -> resultado
         }
     }
 
+    private suspend fun mapearRespuesta(respuesta: RespuestaLibrosDto): List<Libro> {
+        return respuesta.libros
+            .orEmpty()
+            .mapNotNull { dto -> dto.aDominio(esFavorito = esFavoritoLocal(dto.id)) }
+    }
+
     override suspend fun obtenerLibroDeRed(idLibro: String): ResultadoRed<Libro> {
         return when (val resultado = ejecutarPeticionRed {
-            apiGoogleBooks.obtenerLibroPorId(idLibro)
+            apiGoogleBooks.obtenerLibroPorId(
+                idLibro = idLibro,
+                claveApi = ConfiguracionApi.claveGoogleBooks
+            )
         }) {
             is ResultadoRed.Exito -> {
                 val libro = resultado.datos.aDominio(esFavorito = esFavoritoLocal(idLibro))
