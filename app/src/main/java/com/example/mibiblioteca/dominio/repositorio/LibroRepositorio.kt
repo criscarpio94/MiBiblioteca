@@ -36,6 +36,14 @@ interface LibroRepositorio {
     )
 
 
+    //Guardar y actualizar foto en room
+    suspend fun guardarResenaLocal(
+        libro: Libro,
+        textoResena: String?,
+        rutaFotoResena: String?
+    )
+
+
     //Para ver si el libro esta marcado como favorito
     suspend fun esFavorito(idLibro: String): Boolean
 

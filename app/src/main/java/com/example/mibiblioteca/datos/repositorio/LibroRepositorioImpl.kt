@@ -99,6 +99,21 @@ class LibroRepositorioImpl(
         }
     }
 
+    override suspend fun guardarResenaLocal(
+        libro: Libro,
+        textoResena: String?,
+        rutaFotoResena: String?
+    ) {
+        val existente = libroDao.obtenerLibroPorId(libro.id)
+        val entidad = libro.aEntidad().copy(
+            esFavorito = existente?.esFavorito ?: libro.esFavorito,
+            textoResena = textoResena,
+            rutaFotoResena = rutaFotoResena ?: existente?.rutaFotoResena,
+            fechaRegistro = existente?.fechaRegistro ?: System.currentTimeMillis()
+        )
+        libroDao.insertarLibro(entidad)
+    }
+
     override suspend fun esFavorito(idLibro: String): Boolean {
         return libroDao.obtenerLibroPorId(idLibro)?.esFavorito == true
     }
