@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Directorio interno donde se guardan las fotos de reseñas -->
+    <files-path
+        name="fotos_resenas"
+        path="fotos_resenas/" />
+</paths>

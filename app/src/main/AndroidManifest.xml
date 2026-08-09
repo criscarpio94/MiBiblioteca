@@ -2,8 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    //Necesario para que Retrofit consuma Google Books API
+    <!-- Retrofit: Google Books API -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Cámara: captura de foto para reseñas locales (solicitud en runtime) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <application
         android:name=".MiBibliotecaApplication"
@@ -15,6 +21,18 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MiBiblioteca">
+
+        <!-- FileProvider: URI seguro para que la app de cámara escriba la foto -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.proveedorarchivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/rutas_archivos" />
+        </provider>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -22,7 +40,6 @@
             android:theme="@style/Theme.MiBiblioteca">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
