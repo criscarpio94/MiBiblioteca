@@ -23,6 +23,20 @@
     <string name="quitar_favorito">Quitar de favoritos</string>
     <string name="label_descripcion">Descripción</string>
     <string name="label_resena">Mi reseña</string>
+    <string name="titulo_seccion_resena">Reseña local</string>
+    <string name="hint_resena">Escribe tu opinión sobre este libro…</string>
+    <string name="boton_tomar_foto">Tomar foto</string>
+    <string name="desc_tomar_foto">Abrir cámara para adjuntar foto a la reseña</string>
+    <string name="boton_guardar_resena">Guardar reseña</string>
+    <string name="label_foto_resena">Foto adjunta</string>
+    <string name="desc_foto_resena">Imagen capturada para la reseña</string>
+    <string name="titulo_permiso_camara">Permiso de cámara</string>
+    <string name="mensaje_permiso_camara_racional">Mi Biblioteca necesita acceso a la cámara para adjuntar una foto a tu reseña del libro.</string>
+    <string name="boton_conceder_permiso">Conceder permiso</string>
+    <string name="boton_cancelar">Cancelar</string>
+    <string name="titulo_permiso_denegado">Permiso denegado</string>
+    <string name="error_permiso_camara_denegado">No se puede usar la cámara sin permiso. Actívalo en Ajustes del dispositivo si deseas adjuntar fotos.</string>
+    <string name="boton_entendido">Entendido</string>
 
     <!-- Pantalla Favoritos -->
     <string name="titulo_favoritos">Mis favoritos</string>

@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
 import com.example.mibiblioteca.R
+import com.example.mibiblioteca.ui.componentes.SeccionResenaConCamara
 import com.example.mibiblioteca.ui.vistamodelo.DetalleViewModel
 import com.example.mibiblioteca.ui.vistamodelo.EstadoDetalle
 
@@ -48,6 +49,7 @@ fun PantallaDetalle(
     modifier: Modifier = Modifier
 ) {
     val estadoDetalle by detalleViewModel.estadoDetalle.collectAsStateWithLifecycle()
+    val textoResena by detalleViewModel.textoResena.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = modifier,
@@ -170,18 +172,13 @@ fun PantallaDetalle(
                         )
                     }
 
-                    if (!libro.textoResena.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Text(
-                            text = stringResource(R.string.label_resena),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = libro.textoResena,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    SeccionResenaConCamara(
+                        detalleViewModel = detalleViewModel,
+                        textoResena = textoResena,
+                        rutaFotoResena = libro.rutaFotoResena
+                    )
                 }
             }
         }
