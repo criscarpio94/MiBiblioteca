@@ -4,4 +4,32 @@
     <string name="bienvenida_subtitulo">Tu catálogo personal de libros. Busca, guarda y reseña tus lecturas favoritas.</string>
     <string name="bienvenida_boton_comenzar">Comenzar</string>
     <string name="bienvenida_mensaje_proximo_paso">Navegación disponible en el Paso 2</string>
+
+    <!-- Navegación inferior -->
+    <string name="nav_busqueda">Búsqueda</string>
+    <string name="nav_favoritos">Favoritos</string>
+    <string name="nav_ajustes">Ajustes</string>
+
+    <!-- Pantalla Búsqueda -->
+    <string name="titulo_busqueda">Búsqueda</string>
+    <string name="hint_busqueda">Título, autor o palabra clave…</string>
+    <string name="desc_buscar">Buscar libros</string>
+    <string name="mensaje_busqueda_inicial">Escribe un término y pulsa la lupa para buscar en Google Books.</string>
+
+    <!-- Pantalla Detalle -->
+    <string name="titulo_detalle">Detalle del libro</string>
+    <string name="desc_volver">Volver</string>
+    <string name="agregar_favorito">Agregar a favoritos</string>
+    <string name="quitar_favorito">Quitar de favoritos</string>
+    <string name="label_descripcion">Descripción</string>
+    <string name="label_resena">Mi reseña</string>
+
+    <!-- Pantalla Favoritos -->
+    <string name="titulo_favoritos">Mis favoritos</string>
+    <string name="mensaje_sin_favoritos">Aún no tienes libros favoritos.\nBúscalos y márcalos con el corazón.</string>
+
+    <!-- Pantalla Ajustes -->
+    <string name="titulo_ajustes">Ajustes</string>
+    <string name="ajustes_modo_oscuro">Modo oscuro</string>
+    <string name="ajustes_info_app">Mi Biblioteca — Proyecto académico.\nCatálogo personal con Google Books API.</string>
 </resources>
