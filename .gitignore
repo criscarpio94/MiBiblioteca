@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+/app/release/
+entrega/*.apk
+entrega/*.aab
+entrega/*.jks
